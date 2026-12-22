@@ -2,7 +2,7 @@
   "id": "scheduled-homepage",
   "name": "Scheduled Homepage",
   "version": "0.1.2",
-  "minAppVersion": "1.5.0",
+  "minAppVersion": "1.5.7",
   "description": "On startup, open a note or today's daily note based on weekday and time-of-day rules.",
   "author": "Jason",
   "isDesktopOnly": false

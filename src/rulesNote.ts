@@ -10,20 +10,21 @@ import { DAY_CODES, DEFAULT_SETTINGS, Rule, createRule } from "./types";
 import { errorMessage, ensureFolder } from "./utils";
 import { parseTime } from "./matching";
 
+export function rulesToFrontMatter(rules: Rule[]): Record<string, unknown>[] {
+  return rules.map((rule) => ({
+    name: rule.name,
+    days: rule.days.map((day) => DAY_CODES[day]).filter(Boolean),
+    all_day: rule.allDay,
+    start: rule.start,
+    end: rule.end,
+    action: rule.action === "daily" ? "daily-note" : "open-note",
+    note: rule.action === "note" ? rule.note : "",
+  }));
+}
+
 /** Serializes rules into YAML frontmatter content (without the --- fences). */
 export function serializeRules(rules: Rule[]): string {
-  const data = {
-    rules: rules.map((rule) => ({
-      name: rule.name,
-      days: rule.days.map((day) => DAY_CODES[day]).filter(Boolean),
-      all_day: rule.allDay,
-      start: rule.start,
-      end: rule.end,
-      action: rule.action === "daily" ? "daily-note" : "open-note",
-      note: rule.action === "note" ? rule.note : "",
-    })),
-  };
-  return stringifyYaml(data);
+  return stringifyYaml({ rules: rulesToFrontMatter(rules) });
 }
 
 /** Parses rule frontmatter (the inner YAML, with or without --- fences). */
@@ -144,9 +145,7 @@ export async function exportRulesToNote(
   rawPath: string
 ): Promise<string> {
   const path = rulesNotePath(rawPath);
-  const yaml = serializeRules(rules);
   const defaultBody = [
-    "",
     "# Scheduled Homepage Rules",
     "",
     "The YAML frontmatter above is managed by the **Scheduled Homepage** plugin.",
@@ -156,21 +155,18 @@ export async function exportRulesToNote(
   ].join("\n");
 
   const existing = app.vault.getAbstractFileByPath(path);
-  let body = defaultBody;
+  let file: TFile;
   if (existing instanceof TFile) {
-    const content = await app.vault.read(existing);
-    const info = getFrontMatterInfo(content);
-    body = info.exists ? content.slice(info.contentStart) : `\n${content}`;
-  }
-
-  const text = `---\n${yaml}---\n${body}`;
-  if (existing instanceof TFile) {
-    await app.vault.modify(existing, text);
+    file = existing;
   } else {
     const slash = path.lastIndexOf("/");
     if (slash > 0) await ensureFolder(app, path.slice(0, slash));
-    await app.vault.create(path, text);
+    file = await app.vault.create(path, defaultBody);
   }
+
+  await app.fileManager.processFrontMatter(file, (frontmatter) => {
+    frontmatter.rules = rulesToFrontMatter(rules);
+  });
   return path;
 }
 

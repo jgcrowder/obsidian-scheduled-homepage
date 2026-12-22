@@ -43,12 +43,10 @@ export class ScheduledHomepageSettingTab extends PluginSettingTab {
     this.statusEl = null;
     this.dailyInfoEl = null;
 
-    new Setting(containerEl)
-      .setName("Scheduled Homepage")
-      .setHeading()
-      .setDesc(
-        "On startup, the first matching rule below is applied. If no rule matches, nothing is changed and Obsidian starts normally. Rules are evaluated once when Obsidian finishes loading."
-      );
+    containerEl.createEl("p", {
+      cls: "setting-item-description",
+      text: "On startup, the first matching rule below is applied. If no rule matches, nothing is changed and Obsidian starts normally. Rules are evaluated once when Obsidian finishes loading.",
+    });
 
     const statusCard = containerEl.createDiv({ cls: "sh-status-card" });
     this.statusEl = statusCard.createDiv({ cls: "sh-status" });
