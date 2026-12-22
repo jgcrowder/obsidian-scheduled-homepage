@@ -1,0 +1,17 @@
+{
+  "name": "scheduled-homepage",
+  "version": "0.1.2",
+  "description": "Obsidian plugin: open a note or today's daily note on startup based on weekday/time rules.",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "tslib": "^2.7.0",
+    "typescript": "^5.6.0"
+  }
+}

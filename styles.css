@@ -1,0 +1,135 @@
+.sh-status-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 10px 12px;
+  margin: 8px 0 16px;
+  background: var(--background-secondary);
+}
+
+.sh-status {
+  font-weight: var(--font-semibold);
+}
+
+.sh-status.sh-match {
+  color: var(--text-accent);
+}
+
+.sh-status-sub {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-top: 4px;
+}
+
+.sh-rules-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sh-rules-header h3 {
+  margin: 0;
+}
+
+.sh-empty {
+  color: var(--text-muted);
+  padding: 10px 0;
+}
+
+.sh-rule {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 10px 12px;
+  margin: 8px 0;
+  background: var(--background-primary);
+}
+
+.sh-rule-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sh-rule-name {
+  flex: 1;
+  font-weight: var(--font-semibold);
+}
+
+.sh-rule-header button {
+  padding: 2px 8px;
+}
+
+.sh-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+
+.sh-label {
+  width: 56px;
+  flex: 0 0 56px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.sh-days {
+  display: flex;
+  gap: 4px;
+}
+
+.sh-day-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-ui-small);
+}
+
+.sh-day-btn.is-active {
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.sh-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-ui-small);
+}
+
+.sh-time {
+  width: 110px;
+}
+
+.sh-action-select {
+  min-width: 210px;
+}
+
+.sh-note-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.sh-daily-hint {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.sh-warning {
+  color: var(--text-warning);
+  font-size: var(--font-ui-small);
+  margin-top: 4px;
+}
+
+.sh-hidden {
+  display: none !important;
+}
