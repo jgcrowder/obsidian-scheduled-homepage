@@ -10,9 +10,10 @@ An Obsidian plugin that opens a note — or today's daily note — when Obsidian
 - Rule actions:
   - **Open note** — opens the selected note in the active main tab (or focuses it if already open in a tab).
   - **Open today's daily note** — creates today's daily note from your template if it doesn't exist, then opens it.
-    - Uses Periodic Notes' command if that plugin is enabled.
-    - Uses the core Daily Notes command if that core plugin is enabled.
-    - Otherwise creates/opens the note directly from your Daily Notes settings (`.obsidian/daily-notes.json`), including `{{date}}` / `{{time}}` / `{{title}}` template placeholders.
+    - Requires daily notes to be enabled in Obsidian: the **Daily notes** core plugin, or the **Periodic Notes** community plugin.
+    - If **Periodic Notes** is enabled, its daily note settings are used.
+    - Otherwise the core **Daily notes** settings (`.obsidian/daily-notes.json`) are used, including `{{date}}` / `{{time}}` / `{{title}}` template placeholders.
+    - If neither is enabled, the action is skipped with a notice; the plugin never creates daily notes while daily notes is disabled.
 
 ## Settings
 

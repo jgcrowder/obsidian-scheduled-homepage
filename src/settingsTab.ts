@@ -166,14 +166,18 @@ export class ScheduledHomepageSettingTab extends PluginSettingTab {
     ]);
     if (!this.dailyInfoEl) return;
 
+    if (!coreEnabled) {
+      this.dailyInfoEl.setText(
+        "Daily notes is disabled in Obsidian. Daily note rules won't run until you enable the Daily notes core plugin or the Periodic Notes plugin."
+      );
+      return;
+    }
+
     const folder = (config.folder ?? "").trim() || "(vault root)";
     const format = (config.format ?? "").trim() || "YYYY-MM-DD";
     const template = (config.template ?? "").trim() || "(none)";
-    const mode = coreEnabled
-      ? "core Daily Notes is enabled"
-      : "core Daily Notes is disabled — the plugin will create the note directly using these settings";
     this.dailyInfoEl.setText(
-      `Daily Notes settings: folder "${folder}", format "${format}", template "${template}" (${mode}).`
+      `Daily Notes settings: folder "${folder}", format "${format}", template "${template}".`
     );
   }
 
@@ -306,7 +310,7 @@ export class ScheduledHomepageSettingTab extends PluginSettingTab {
 
     const dailyHint = detailRow.createDiv({
       cls: "sh-daily-hint",
-      text: "Creates (if missing) and opens today's daily note using your Daily Notes settings.",
+      text: "Creates (if missing) and opens today's daily note. Requires the Daily notes core plugin or the Periodic Notes plugin.",
     });
 
     const syncAction = (): void => {
@@ -343,6 +347,13 @@ export class ScheduledHomepageSettingTab extends PluginSettingTab {
     if (rule.action === "note") {
       if (!rule.note.trim()) warnings.push("Choose a note to open.");
       else if (!resolveNote(this.app, rule.note)) warnings.push(`Note not found: ${rule.note}`);
+    }
+    if (
+      rule.action === "daily" &&
+      !isCoreDailyNotesEnabled(this.app) &&
+      !isPeriodicNotesEnabled(this.app)
+    ) {
+      warnings.push("Daily notes is disabled in Obsidian.");
     }
 
     if (warnings.length === 0) {

@@ -48,7 +48,7 @@ export async function getDailyNotesConfig(app: App): Promise<DailyNotesConfig> {
     return { folder: live.folder, format: live.format, template: live.template };
   }
 
-  // Fall back to the vault's daily-notes.json (works even when the core plugin is off).
+  // Fall back to the vault's daily-notes.json.
   try {
     const raw = await app.vault.adapter.read(".obsidian/daily-notes.json");
     const parsed: unknown = JSON.parse(raw);
@@ -87,7 +87,13 @@ export async function openTodaysDailyNote(app: App): Promise<void> {
     }
   }
 
-  // 2. Core Daily Notes settings (or .obsidian/daily-notes.json when disabled).
+  // 2. Core Daily Notes: never create or open a daily note while daily notes is disabled.
+  if (!isCoreDailyNotesEnabled(app)) {
+    throw new Error(
+      "Daily notes is disabled in Obsidian. Enable the Daily notes core plugin or Periodic Notes to use this action."
+    );
+  }
+
   const config = await getDailyNotesConfig(app);
   const folder = (config.folder ?? "").trim().replace(/^\/+|\/+$/g, "");
   const format = (config.format ?? "").trim() || "YYYY-MM-DD";
