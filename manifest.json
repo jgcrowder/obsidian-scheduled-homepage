@@ -4,6 +4,6 @@
   "version": "0.1.4",
   "minAppVersion": "1.7.2",
   "description": "On startup, open a note or today's daily note based on weekday and time-of-day rules.",
-  "author": "Jason",
+  "author": "jgcrowder",
   "isDesktopOnly": false
 }
