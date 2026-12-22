@@ -164,7 +164,7 @@ export async function exportRulesToNote(
     file = await app.vault.create(path, defaultBody);
   }
 
-  await app.fileManager.processFrontMatter(file, (frontmatter) => {
+  await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => {
     frontmatter.rules = rulesToFrontMatter(rules);
   });
   return path;

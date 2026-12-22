@@ -5,8 +5,8 @@ import {
   PluginSettingTab,
   Setting,
   TFile,
-  moment,
 } from "obsidian";
+import { toMoment } from "./date";
 import type ScheduledHomepagePlugin from "./main";
 import {
   DAY_LETTERS,
@@ -138,7 +138,7 @@ export class ScheduledHomepageSettingTab extends PluginSettingTab {
     if (!this.statusEl) return;
     const now = new Date();
     const matched = findMatchingRule(this.plugin.settings.rules, now);
-    const timeText = moment(now).format("dddd, MMM D YYYY, h:mm A");
+    const timeText = toMoment(now).format("dddd, MMM D YYYY, h:mm A");
     if (!matched) {
       this.statusEl.setText(
         `Now: ${timeText} — no rule matches → Obsidian default startup`

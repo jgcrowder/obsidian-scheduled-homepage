@@ -130,6 +130,6 @@
   margin-top: 4px;
 }
 
-.sh-hidden {
-  display: none !important;
+.sh-rule .sh-hidden {
+  display: none;
 }

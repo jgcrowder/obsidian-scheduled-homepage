@@ -1,4 +1,5 @@
-import { App, TFile, moment, normalizePath } from "obsidian";
+import { App, TFile, normalizePath } from "obsidian";
+import { MomentLike, toMoment } from "./date";
 import { ensureFolder } from "./utils";
 import { openNoteInMainLeaf } from "./openNote";
 
@@ -13,10 +14,10 @@ interface InternalPluginsShape {
 }
 
 interface PeriodicNotesPluginShape {
-  getPeriodicNote?: (granularity: "day", date: ReturnType<typeof moment>) => TFile | null;
+  getPeriodicNote?: (granularity: "day", date: MomentLike) => TFile | null;
   createPeriodicNote?: (
     granularity: "day",
-    date: ReturnType<typeof moment>
+    date: MomentLike
   ) => Promise<TFile>;
 }
 
@@ -29,15 +30,20 @@ export function isPeriodicNotesEnabled(app: App): boolean {
   return getPeriodicNotesPlugin(app) !== null;
 }
 
+function isPeriodicNotesPlugin(value: unknown): value is PeriodicNotesPluginShape {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    ("getPeriodicNote" in value || "createPeriodicNote" in value)
+  );
+}
+
 function getPeriodicNotesPlugin(app: App): PeriodicNotesPluginShape | null {
   const plugins = (
     app as unknown as { plugins?: { plugins?: Record<string, unknown> } }
   ).plugins?.plugins;
   const periodicNotes = plugins?.["periodic-notes"];
-  if (periodicNotes && typeof periodicNotes === "object") {
-    return periodicNotes as PeriodicNotesPluginShape;
-  }
-  return null;
+  return isPeriodicNotesPlugin(periodicNotes) ? periodicNotes : null;
 }
 
 export async function getDailyNotesConfig(app: App): Promise<DailyNotesConfig> {
@@ -50,13 +56,24 @@ export async function getDailyNotesConfig(app: App): Promise<DailyNotesConfig> {
 
   // Fall back to the vault's daily-notes.json.
   try {
-    const raw = await app.vault.adapter.read(".obsidian/daily-notes.json");
+    const raw = await app.vault.adapter.read(`${app.vault.configDir}/daily-notes.json`);
     const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object") return parsed as DailyNotesConfig;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return {
+        folder: readString(parsed, "folder"),
+        format: readString(parsed, "format"),
+        template: readString(parsed, "template"),
+      };
+    }
   } catch {
     // Ignore: use defaults below.
   }
   return {};
+}
+
+function readString(source: object, key: string): string | undefined {
+  const value = (source as Record<string, unknown>)[key];
+  return typeof value === "string" ? value : undefined;
 }
 
 /**
@@ -67,7 +84,7 @@ export async function getDailyNotesConfig(app: App): Promise<DailyNotesConfig> {
  * being opened a second time.
  */
 export async function openTodaysDailyNote(app: App): Promise<void> {
-  const now = moment();
+  const now = toMoment();
 
   // 1. Periodic Notes, when enabled, owns the daily note format/folder/template.
   const periodicNotes = getPeriodicNotesPlugin(app);
@@ -136,7 +153,7 @@ export async function openTodaysDailyNote(app: App): Promise<void> {
 function renderDailyTemplate(
   content: string,
   title: string,
-  now: ReturnType<typeof moment>
+  now: MomentLike
 ): string {
   return content
     .replace(/\{\{\s*date(?::([^}]+))?\s*\}\}/gi, (_match, format: string | undefined) =>

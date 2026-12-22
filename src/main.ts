@@ -39,11 +39,13 @@ export default class ScheduledHomepagePlugin extends Plugin {
 
   async loadSettings(): Promise<void> {
     const data = (await this.loadData()) as Partial<ScheduledHomepageSettings> | null;
+    const storedRules = data?.rules;
+    const rulesNotePath = data?.rulesNotePath;
     this.settings = {
-      rules: Array.isArray(data?.rules) ? data!.rules.map(normalizeStoredRule) : [],
+      rules: Array.isArray(storedRules) ? storedRules.map(normalizeStoredRule) : [],
       rulesNotePath:
-        typeof data?.rulesNotePath === "string" && data.rulesNotePath.trim()
-          ? data.rulesNotePath
+        typeof rulesNotePath === "string" && rulesNotePath.trim()
+          ? rulesNotePath
           : DEFAULT_SETTINGS.rulesNotePath,
     };
   }
